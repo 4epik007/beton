@@ -235,7 +235,7 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
 <script>
 (function () {
   // ===== Налаштування =====
-  var TEST = true; // true: заявка з поміткою «ТЕСТ», позначки з префіксом test:. Для роботи поставити false.
+  var TEST = false; // true: заявка з поміткою «ТЕСТ», позначки з префіксом test:. Для роботи поставити false.
   var EXEC = 'https://script.google.com/macros/s/AKfycbzH8gF3gSr9xOH1TUk-IAcwo5jvA4V95D4t1dphKojBcbrZYmSM7UgNpKn-ayeQwjCApQ/exec';
   var KEYQ = '?key=beton5';
   var SEC_LIST = ['С-4', 'С-5', 'С-6'], FLOORS = [];
@@ -604,15 +604,20 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
   function count(s, f) { return Object.keys(SEL[s][f]).length; }
   function clearSel() { SEC_LIST.forEach(function (s) { GROUPS.forEach(function (f) { SEL[s][f] = {}; }); }); }
 
+  function fixST(j) {
+    j = j || {};
+    Object.keys(j).forEach(function (k) { if (k.indexOf('test:') === 0 && !j[k.slice(5)]) j[k.slice(5)] = j[k]; });
+    return j;
+  }
   function load() {
     return fetch(EXEC + KEYQ + '&mode=state').then(function (r) { return r.json(); })
-      .then(function (j) { ST = j || {}; render(); })
+      .then(function (j) { ST = fixST(j); render(); })
       .catch(function () { $('msg').textContent = 'Не вдалося завантажити позначки. Перевірте інтернет.'; });
   }
   function saveMarks(keys, s, d) {
     var q = KEYQ + INITQ + '&fmt=json&mode=mark&s=' + s + '&d=' + encodeURIComponent(d || '') + '&who=' + encodeURIComponent(WHO) +
       '&ids=' + encodeURIComponent(keys.join(','));
-    return fetch(EXEC + q).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok === false) throw new Error(j.msg); ST = j || {}; render(); });
+    return fetch(EXEC + q).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok === false) throw new Error(j.msg); ST = fixST(j); render(); });
   }
 
 
