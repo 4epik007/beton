@@ -277,7 +277,7 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
   function plain(m) { return m; }
 
   // С-4 і С-6: однаковий набір елементів (С-4 дзеркальна)
-  function fill46(wallAxs, peAxs) {
+  function fill46(stAxs, liAxs, peAxs) {
     return function (add, series) {
       series('П-2-1', 1.17, [[401, 946, 62, 10], [401, 1437, 63, 9], [942, 1437, 63, 9]]);
       series('П-2-2', 1.09, [
@@ -294,14 +294,18 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
       series('П-2-4', 0.63, [[123, 334, 8, 33], [123, 676, 9, 35], [123, 799, 9, 34], [917, 280, 35, 9], [610, 1585, 34, 8], [762, 1585, 34, 8]]);
       series('П-2-5', 0.91, [[807, 280, 50, 9]]);
       series('П-2-6', 0.91, [[455, 1585, 47, 8], [905, 1585, 47, 8]]);
-      add('Стм-2-1', 1, 26.90, [
-        [395, 334, 130, 10], [395, 334, 10, 254], [515, 334, 10, 254], [395, 549, 130, 9], [525, 334, 69, 10],
+      add('Сходова', 1, 12.70, [
+        [395, 334, 130, 10], [395, 334, 10, 254], [515, 334, 10, 254], [395, 549, 130, 9], [525, 334, 69, 10]
+      ], { lab: [460, 450], wall: true, axs: stAxs });
+      add('Ліфтова', 1, 14.20, [
         [594, 334, 10, 194], [737, 334, 10, 194], [594, 334, 153, 10], [603, 518, 42, 10], [696, 518, 51, 10],
         [663, 344, 9, 92], [604, 436, 18, 9], [720, 436, 17, 9]
-      ], { lab: [460, 450], wall: true, axs: wallAxs });
-      add('Перестінок', 1, 0.90, [[604, 364, 58, 5]], { lab: [633, 395], wall: true, fs: 22, axs: peAxs });
+      ], { lab: [670, 480], wall: true, axs: liAxs });
+      add('Перестінок', 1, 0.95, [[604, 364, 58, 5]], { lab: [633, 395], wall: true, fs: 22, axs: peAxs });
     };
   }
+  // сходова і ліфтова на С-4 і С-6 — частини Стм-2-1
+  function dn46(m) { return m === 'Сходова' || m === 'Ліфтова' ? m + ' (Стм-2-1)' : m; }
   var ROWS46 = [['М', 284], ['Л', 338], ['К', 461], ['И', 583], ['Ж', 706], ['Є', 828], ['Е', 951], ['Д', 1074], ['Г', 1196], ['В', 1318], ['Б', 1441], ['А', 1589]];
   var VIEW46 = { vb: '100 255 960 1360', colY: [270, 1625], colLab: 264, rowX: [110, 1040], rowLab: 1050, ax: 28, lbs: 30, pl: 20, pad: [8, 14] };
   var SUB46 = 'типовий поверх 2–17, висота поверху 2,8 м, заливка в один етап. Схема умовна, положення знято з креслення на око.';
@@ -310,21 +314,21 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
 
   SECS['С-6'] = (function () {
     var COLS = [['1', 127], ['2', 253], ['3', 320], ['4', 406], ['5', 664], ['6', 743], ['7', 1001]];
-    var E = list(fill46('4-6/Л-И', '5-6/Л-К'));
-    names(E, COLS, ROWS46, plain);
-    return { E: E, COLS: COLS, ROWS: ROWS46, dn: plain, view: VIEW46, sub: SUB46 };
+    var E = list(fill46('4-5/Л-И', '5-6/Л-И', '5-6/Л-К'));
+    names(E, COLS, ROWS46, dn46);
+    return { E: E, COLS: COLS, ROWS: ROWS46, dn: dn46, view: VIEW46, sub: SUB46 };
   })();
 
   SECS['С-4'] = (function () {
     var COLS = [['1', 127], ['2', 385], ['3', 464], ['4', 722], ['5', 808], ['6', 875], ['7', 1001]];
-    var E = list(fill46('2-4/Л-И', '2-3/Л-К'));
+    var E = list(fill46('3-4/Л-И', '2-3/Л-И', '2-3/Л-К'));
     var XM = 1128;
     E.forEach(function (e) {
       e.rects = e.rects.map(function (r) { return [XM - r[0] - r[2], r[1], r[2], r[3]]; });
       if (e.lab) e.lab = [XM - e.lab[0], e.lab[1]];
     });
-    names(E, COLS, ROWS46, plain);
-    return { E: E, COLS: COLS, ROWS: ROWS46, dn: plain, view: VIEW46, sub: SUB46 };
+    names(E, COLS, ROWS46, dn46);
+    return { E: E, COLS: COLS, ROWS: ROWS46, dn: dn46, view: VIEW46, sub: SUB46 };
   })();
 
   SECS['С-5'] = (function () {
@@ -590,6 +594,8 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
   function markOf(s, f, id) {
     var m = ST[key(s, f, id)];
     if (m) return m;
+    // позначки, поставлені до поділу Стм-2-1, діють на обидві частини
+    if (s !== 'С-5' && f !== 1 && f !== 'r' && (id === 'Сходова_1' || id === 'Ліфтова_1') && ST[key(s, f, 'Стм-2-1_1')]) return ST[key(s, f, 'Стм-2-1_1')];
     return f === 'r' && PRESET[id] ? { s: 'done', d: '' } : null;
   }
   function stateOf(s, f, id) { if (SEL[s][f][id]) return 'sel'; var m = markOf(s, f, id); return m ? m.s : ''; }
