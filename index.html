@@ -548,6 +548,22 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
       }
     }
   };
+  // плита ППм-4 (КБ-5.6, арк. 104–109) на +10,400…+34,400: та сама схема, що й на +4,400; об'єми 70 + 60,6 м³, поділ по осі Е
+  (function () {
+    var base = ZAH['С-6'].pk4400, lev = [10400, 13400, 16400, 19400, 22400, 25400, 28400, 31400, 34400];
+    lev.forEach(function (n) {
+      ZAH['С-6']['pk' + n] = {
+        sub: 'плита перекриття ППм-4 на ' + mark3(n / 1000) + ', товщина 200 мм, всього 130,6 м³ (за кресленням 130,4 м³, арк. 104–109). Поділ по осі Е. Отвори не показані.',
+        vb: base.vb, cols: base.cols, rows: base.rows,
+        zones: [
+          { z: 'z1', name: 'Захватка 1', ax: '1-7/Є-М', v: 70, d: base.zones[0].d, lab: base.zones[0].lab },
+          { z: 'z2', name: 'Захватка 2', ax: '4-7/Е-А', v: 60.6, d: base.zones[1].d, lab: base.zones[1].lab }
+        ],
+        cuts: [],
+        warn: (n === 16400 || n === 34400) ? 'Бетонувати після встановлення блискавкозахисту.' : ''
+      };
+    });
+  })();
   // захватки як елементи розрізу: id «pk4400:z1»
   var ZE = {};
   SEC_LIST.forEach(function (s) {
@@ -1067,7 +1083,7 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
       znodes[id] = g;
     });
     Z.cuts.forEach(function (r) { mk('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'cut' }, sv); });
-    $('zNote').textContent = Z.zones.map(function (zz) { return zz.name + ': осі ' + zz.ax + ', ' + fmt(zz.v) + ' м³'; }).join(' · ') + '. Можна вибрати одну або обидві.';
+    $('zNote').textContent = Z.zones.map(function (zz) { return zz.name + ': осі ' + zz.ax + ', ' + fmt(zz.v) + ' м³'; }).join(' · ') + '. Можна вибрати одну або обидві.' + (Z.warn ? ' ' + Z.warn : '');
   }
 
   // ===== Відправка =====
