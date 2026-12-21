@@ -851,8 +851,8 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
     var p = t.split(':'), m = Math.max(0, Number(p[0]) * 60 + Number(p[1]) - 60);
     return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
   }
-  function isPk(f, id) { return f === 'r' && id.indexOf('pk') === 0; }
-  function inK(f, id, k) { return k === 'p' ? isPk(f, id) : !isPk(f, id); }
+  function isSlab(f, id) { return f === 'r' && (id.indexOf('pk') === 0 || id.indexOf('sp') === 0); }
+  function inK(f, id, k) { return k === 'p' ? isSlab(f, id) : !isSlab(f, id); }
   // непорожні групи: [{s, f, k}], k = 'v' (вертикаль) або 'p' (плита)
   function parts(k) {
     var P = [];
