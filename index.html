@@ -564,6 +564,19 @@ textarea { min-height: 190px; resize: vertical; font-family: var(--font-num); fo
       };
     });
   })();
+  // плита ППм-3 (КБ-5.6, арк. 97–103) на +7,400: той самий контур, поділ по осі Е; першою йде нижня частина (4-7/Е-А)
+  (function () {
+    var base = ZAH['С-6'].pk4400, a = base.zones[1], b = base.zones[0];
+    ZAH['С-6'].pk7400 = {
+      sub: 'плита перекриття ППм-3 на +7,400, товщина 200 мм, за кресленням 130,8 м³ (арк. 97–103). Поділ по осі Е. Отвори не показані.',
+      vb: base.vb, cols: base.cols, rows: base.rows,
+      zones: [
+        { z: 'z1', name: 'Захватка 1', ax: a.ax, v: 60.6, d: a.d, lab: a.lab },
+        { z: 'z2', name: 'Захватка 2', ax: b.ax, v: 70.2, d: b.d, lab: b.lab }
+      ],
+      cuts: []
+    };
+  })();
   // захватки як елементи розрізу: id «pk4400:z1»
   var ZE = {};
   SEC_LIST.forEach(function (s) {
